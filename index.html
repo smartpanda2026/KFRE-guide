@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KFRE Calculator - Kidney Failure Risk Equation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e8f0fe 0%, #d4e4f7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .app-container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(26, 90, 140, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #d0e2f2;
+            padding-bottom: 1.5rem;
+        }
+
+        .app-header h1 {
+            font-size: 1.8rem;
+            color: #0b2b4a;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .app-header .badge {
+            background: #1a5a8c;
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 0.25rem 0.8rem;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .app-header .subtitle {
+            color: #4a627a;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .app-header .validation-badge {
+            display: inline-block;
+            background: #eaf4ea;
+            color: #0b4a2b;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            margin-top: 0.3rem;
+            border: 1px solid #8fc9a8;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1f3a57;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group label .required {
+            color: #b13a3a;
+            margin-left: 0.2rem;
+        }
+
+        .form-group label .unit-hint {
+            font-weight: 400;
+            color: #4a627a;
+            font-size: 0.8rem;
+        }
+
+        .form-group .help-text {
+            font-size: 0.8rem;
+            color: #4a627a;
+            margin-top: 0.2rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 2px solid #dce6f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: 0.2s;
+            background: #fafcff;
+            color: #1a2634;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1a5a8c;
+            box-shadow: 0 0 0 4px rgba(26, 90, 140, 0.1);
+            background: white;
+        }
+
+        .form-group input::placeholder {
+            color: #a0b8cc;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #1a5a8c;
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 90, 140, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #0f4a75;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 90, 140, 0.35);
+        }
+
+        .btn-secondary {
+            background: #e8f0fe;
+            color: #1a5a8c;
+        }
+
+        .btn-secondary:hover {
+            background: #d4e4f7;
+            transform: translateY(-2px);
+        }
+
+        /* Results */
+        .results-container {
+            margin-top: 2rem;
+            border-top: 2px solid #e5edf5;
+            padding-top: 1.5rem;
+            display: none;
+        }
+
+        .results-container.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            border: 2px solid #d0e2f2;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-card .risk-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4a627a;
+            font-weight: 600;
+        }
+
+        .result-card .risk-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #0b2b4a;
+            margin: 0.25rem 0;
+            line-height: 1.2;
+        }
+
+        .result-card .risk-value .percent {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #4a627a;
+        }
+
+        .result-card .risk-interpretation {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 0.25rem;
+        }
+
+        .risk-low {
+            color: #0e6b3e;
+            background: #d4edda;
+        }
+
+        .risk-moderate {
+            color: #8a6d2b;
+            background: #fff3cd;
+        }
+
+        .risk-high {
+            color: #b13a3a;
+            background: #f8d7da;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .detail-item {
+            background: white;
+            border-radius: 12px;
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid #e5edf5;
+        }
+
+        .detail-item .detail-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #4a627a;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-item .detail-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0b2b4a;
+        }
+
+        .info-box {
+            background: #fcf8f0;
+            border-left: 4px solid #d4a34b;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #3f4f60;
+        }
+
+        .info-box strong {
+            color: #0b2b4a;
+        }
+
+        .info-box .caveat {
+            color: #b13a3a;
+            font-weight: 500;
+        }
+
+        .reference-box {
+            background: #f2f7fd;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: #4a627a;
+            border: 1px solid #dce6f0;
+        }
+
+        .reference-box a {
+            color: #1a5a8c;
+            text-decoration: none;
+        }
+
+        .reference-box a:hover {
+            text-decoration: underline;
+        }
+
+        /* Error states */
+        .form-group.error input {
+            border-color: #b13a3a;
+            background: #fff8f8;
+        }
+
+        .form-group .error-msg {
+            color: #b13a3a;
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+            display: none;
+        }
+
+        .form-group.error .error-msg {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 1.5rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            .result-card .risk-value {
+                font-size: 2.8rem;
+            }
+            .result-details {
+                grid-template-columns: 1fr 1fr;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .app-header h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0f4f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b8d0e5;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8bb1d1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- HEADER -->
+    <div class="app-header">
+        <h1>
+            🫘 KFRE Calculator
+            <span class="badge">5-Year Risk</span>
+        </h1>
+        <div class="subtitle">Kidney Failure Risk Equation · 4-Variable Model</div>
+        <div class="validation-badge">✅ Validated in 30+ countries · Tangri et al.</div>
+    </div>
+
+    <!-- FORM -->
+    <form id="kfreForm" onsubmit="return calculateKFRE(event)">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="age">
+                    Age <span class="required">*</span>
+                    <span class="unit-hint">(years)</span>
+                </label>
+                <input type="number" id="age" name="age" placeholder="e.g., 65" min="18" max="120" required>
+                <div class="error-msg">Please enter a valid age (18-120)</div>
+            </div>
+            <div class="form-group">
+                <label for="sex">
+                    Sex <span class="required">*</span>
+                </label>
+                <select id="sex" name="sex" required>
+                    <option value="">Select sex...</option>
+                    <option value="1">Male</option>
+                    <option value="0">Female</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="egfr">
+                eGFR <span class="required">*</span>
+                <span class="unit-hint">(mL/min/1.73m²)</span>
+            </label>
+            <input type="number" id="egfr" name="egfr" placeholder="e.g., 45" min="1" max="200" step="0.1" required>
+            <div class="help-text">Latest eGFR using CKD-EPI or MDRD equation</div>
+            <div class="error-msg">Please enter a valid eGFR (1-200)</div>
+        </div>
+
+        <div class="form-group">
+            <label for="acr">
+                Urine ACR <span class="required">*</span>
+                <span class="unit-hint">(mg/g)</span>
+            </label>
+            <input type="number" id="acr" name="acr" placeholder="e.g., 150" min="1" max="10000" step="0.1" required>
+            <div class="help-text">Urine Albumin-to-Creatinine Ratio from spot urine</div>
+            <div class="error-msg">Please enter a valid ACR (1-10,000)</div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">📊 Calculate Risk</button>
+            <button type="reset" class="btn btn-secondary" onclick="clearResults()">🔄 Clear All</button>
+        </div>
+    </form>
+
+    <!-- RESULTS -->
+    <div id="results" class="results-container">
+        <div class="result-card">
+            <div class="risk-label">5-Year Kidney Failure Risk</div>
+            <div class="risk-value">
+                <span id="riskPercentage">--</span><span class="percent">%</span>
+            </div>
+            <div>
+                <span id="riskInterpretation" class="risk-interpretation">--</span>
+            </div>
+        </div>
+
+        <div class="result-details">
+            <div class="detail-item">
+                <div class="detail-label">X Score</div>
+                <div class="detail-value" id="xScore">--</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">eGFR Used</div>
+                <div class="detail-value" id="egfrUsed">--</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">ACR Used</div>
+                <div class="detail-value" id="acrUsed">--</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>📘 Interpretation:</strong>
+            <ul style="margin-left: 1.2rem; margin-top: 0.3rem;">
+                <li><strong>&lt; 5%</strong> — Low risk; continue routine CKD management</li>
+                <li><strong>5% – 10%</strong> — Moderate risk; consider nephrology referral</li>
+                <li><strong>&gt; 10%</strong> — High risk; <strong>urgent nephrology referral</strong> recommended</li>
+            </ul>
+        </div>
+
+        <div class="info-box" style="border-left-color: #b13a3a; background: #fff8f8;">
+            <strong>⚠️ Important Caveats:</strong>
+            <ul style="margin-left: 1.2rem; margin-top: 0.3rem;">
+                <li>The KFRE <span class="caveat">overestimates risk</span> in patients >75 years due to competing mortality</li>
+                <li>Best used for <strong>clinical guidance</strong>, not as an absolute predictor</li>
+                <li>Validated for <strong>CKD stages 3-5</strong> (eGFR &lt; 60 mL/min)</li>
+                <li>Does <strong>not</strong> account for acute kidney injury or pregnancy</li>
+            </ul>
+        </div>
+
+        <div class="reference-box">
+            <strong>📄 Formula Reference:</strong> Tangri N, et al. <em>JAMA</em> 2011;305(15):1553-1559.
+            <br>4-variable equation validated in over 700,000 patients across 30+ countries.
+            <br><span style="font-size:0.75rem;">Calculation: Risk = 1 - 0.9240 ^ exp(X), where X = -0.2201×(age/10 - 7.036) + 0.2467×(male - 0.5642) - 0.5567×(eGFR/5 - 7.222) + 0.4510×(lnACR - 5.137)</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- KFRE Calculation Engine ---
+    function calculateKFRE(event) {
+        event.preventDefault();
+
+        // Clear previous errors
+        document.querySelectorAll('.form-group').forEach(el => el.classList.remove('error'));
+
+        // Get values
+        const age = parseFloat(document.getElementById('age').value);
+        const sex = parseInt(document.getElementById('sex').value);
+        const egfr = parseFloat(document.getElementById('egfr').value);
+        const acr = parseFloat(document.getElementById('acr').value);
+
+        // --- Validation ---
+        let isValid = true;
+
+        if (isNaN(age) || age < 18 || age > 120) {
+            document.getElementById('age').closest('.form-group').classList.add('error');
+            isValid = false;
+        }
+
+        if (isNaN(sex) || (sex !== 0 && sex !== 1)) {
+            document.getElementById('sex').closest('.form-group').classList.add('error');
+            isValid = false;
+        }
+
+        if (isNaN(egfr) || egfr < 1 || egfr > 200) {
+            document.getElementById('egfr').closest('.form-group').classList.add('error');
+            isValid = false;
+        }
+
+        if (isNaN(acr) || acr < 1 || acr > 10000) {
+            document.getElementById('acr').closest('.form-group').classList.add('error');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            document.getElementById('results').classList.remove('visible');
+            // Scroll to first error
+            const firstError = document.querySelector('.form-group.error');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+        }
+
+        // --- Calculate KFRE (4-variable equation) ---
+        // X = -0.2201*(age/10 - 7.036) + 0.2467*(male - 0.5642) - 0.5567*(egfr/5 - 7.222) + 0.4510*(ln(acr) - 5.137)
+        // Risk = 1 - 0.9240 ^ exp(X)
+        // Note: ln(acr) is natural log of ACR
+
+        const lnACR = Math.log(acr);
+
+        const X = -0.2201 * (age / 10 - 7.036) +
+                  0.2467 * (sex - 0.5642) -
+                  0.5567 * (egfr / 5 - 7.222) +
+                  0.4510 * (lnACR - 5.137);
+
+        const expX = Math.exp(X);
+        const risk = 1 - Math.pow(0.9240, expX);
+        const riskPercent = risk * 100;
+
+        // --- Display Results ---
+        document.getElementById('riskPercentage').textContent = riskPercent.toFixed(1);
+
+        // Interpretation
+        const interpretEl = document.getElementById('riskInterpretation');
+        interpretEl.className = 'risk-interpretation';
+
+        if (riskPercent < 5) {
+            interpretEl.textContent = '🟢 Low Risk';
+            interpretEl.classList.add('risk-low');
+        } else if (riskPercent >= 5 && riskPercent < 10) {
+            interpretEl.textContent = '🟡 Moderate Risk';
+            interpretEl.classList.add('risk-moderate');
+        } else {
+            interpretEl.textContent = '🔴 High Risk';
+            interpretEl.classList.add('risk-high');
+        }
+
+        // Details
+        document.getElementById('xScore').textContent = X.toFixed(4);
+        document.getElementById('egfrUsed').textContent = egfr.toFixed(1) + ' mL/min';
+        document.getElementById('acrUsed').textContent = acr.toFixed(0) + ' mg/g';
+
+        // Show results with animation
+        const resultsContainer = document.getElementById('results');
+        resultsContainer.classList.remove('visible');
+        // Force reflow for animation
+        void resultsContainer.offsetWidth;
+        resultsContainer.classList.add('visible');
+
+        // Scroll to results
+        resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        return false;
+    }
+
+    // --- Clear Results ---
+    function clearResults() {
+        document.getElementById('results').classList.remove('visible');
+        document.querySelectorAll('.form-group').forEach(el => el.classList.remove('error'));
+        // Reset form
+        document.getElementById('kfreForm').reset();
+        // Reset risk display
+        document.getElementById('riskPercentage').textContent = '--';
+        document.getElementById('riskInterpretation').textContent = '--';
+        document.getElementById('riskInterpretation').className = 'risk-interpretation';
+        document.getElementById('xScore').textContent = '--';
+        document.getElementById('egfrUsed').textContent = '--';
+        document.getElementById('acrUsed').textContent = '--';
+    }
+
+    // --- Auto-calculate on Enter key (handled by form submit) ---
+    // Add input validation on blur
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('blur', function() {
+            const group = this.closest('.form-group');
+            if (this.value && this.checkValidity()) {
+                group.classList.remove('error');
+            }
+        });
+    });
+
+    // --- Pre-fill example for demonstration ---
+    window.onload = function() {
+        // Optionally pre-fill with an example
+        // Uncomment below to show a sample case
+        // document.getElementById('age').value = 65;
+        // document.getElementById('sex').value = '1';
+        // document.getElementById('egfr').value = 45;
+        // document.getElementById('acr').value = 150;
+    };
+</script>
+
+</body>
+</html>
